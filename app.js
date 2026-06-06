@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
+console.log(process.env.JWT_SECRET);
 const app = express();
 
 app.use(cors());
