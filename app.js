@@ -42,7 +42,17 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
+const pool = require('./config/db');
 
+(async () => {
+  try {
+    const conn = await pool.getConnection();
+    console.log('DATABASE CONNECTED');
+    conn.release();
+  } catch (err) {
+    console.error('DATABASE ERROR:', err);
+  }
+})();
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}`);
 });
