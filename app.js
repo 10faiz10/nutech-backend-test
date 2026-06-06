@@ -1,0 +1,45 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use('/uploads', express.static('uploads'));
+
+const authRoutes = require('./routes/authRoutes');
+const profileRoutes = require('./routes/profileRoutes');
+const informationRoutes = require('./routes/informationRoutes');
+const transactionRoutes = require('./routes/transactionRoutes');
+
+app.use('/', authRoutes);
+app.use('/', profileRoutes);
+app.use('/', informationRoutes);
+app.use('/', transactionRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({
+    status: 404,
+    message: 'Not Found',
+    data: null,
+  });
+});
+
+app.use((err, req, res, next) => {
+  console.error('Error:', err);
+  res.status(500).json({
+    status: 500,
+    message: 'Internal Server Error',
+    data: null,
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
+
+module.exports = app;
