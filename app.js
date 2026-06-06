@@ -4,6 +4,9 @@ require('dotenv').config();
 
 console.log(process.env.JWT_SECRET);
 const app = express();
+app.get('/', (req, res) => {
+  res.send('Railway OK');
+});
 
 app.use(cors());
 app.use(express.json());
