@@ -1,16 +1,15 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-console.log('DB_HOST =', process.env.DB_HOST);
-console.log('DB_PORT =', process.env.DB_PORT);
-console.log('DB_USER =', process.env.DB_USER);
-console.log('DB_NAME =', process.env.DB_NAME);
 
-console.log(process.env.JWT_SECRET);
 const app = express();
-app.get('/', (req, res) => {
-  res.send('Railway OK');
-});
+
+const pool = require('./config/db');
+
+const authRoutes = require('./routes/authRoutes');
+const profileRoutes = require('./routes/profileRoutes');
+const informationRoutes = require('./routes/informationRoutes');
+const transactionRoutes = require('./routes/transactionRoutes');
 
 app.use(cors());
 app.use(express.json());
@@ -18,10 +17,13 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/uploads', express.static('uploads'));
 
-const authRoutes = require('./routes/authRoutes');
-const profileRoutes = require('./routes/profileRoutes');
-const informationRoutes = require('./routes/informationRoutes');
-const transactionRoutes = require('./routes/transactionRoutes');
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 0,
+    message: 'API is running',
+    data: null,
+  });
+});
 
 app.use('/', authRoutes);
 app.use('/', profileRoutes);
@@ -37,7 +39,8 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error('Error:', err);
+  console.error(err);
+
   res.status(500).json({
     status: 500,
     message: 'Internal Server Error',
@@ -45,20 +48,22 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = process.env.PORT || 3000;
-const pool = require('./config/db');
-
 (async () => {
   try {
-    const conn = await pool.getConnection();
-    console.log('DATABASE CONNECTED');
-    conn.release();
-  } catch (err) {
-    console.error('DATABASE ERROR:', err);
+    const connection = await pool.getConnection();
+    connection.release();
+
+    console.log('Database Connected');
+  } catch (error) {
+    console.error('Database Connection Failed');
+    console.error(error.message);
   }
 })();
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server is running on port ${PORT}`);
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
 
 module.exports = app;
